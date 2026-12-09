@@ -783,7 +783,7 @@ never returned, and responses are sent with `Cache-Control: no-store`.
 curl -fsS -i "$SERVER_URL/v1/agents/$AGENT_ID/config"
 ```
 
-Save the `ETag` response header; the update request requires it:
+Save the `ETag` response header and send it as `If-Match` so the update fails if the agent changed:
 
 ```bash
 ETAG=$(curl -fsS -D - -o /dev/null "$SERVER_URL/v1/agents/$AGENT_ID/config" \
@@ -814,7 +814,7 @@ curl --fail-with-body -X PATCH "$SERVER_URL/v1/agents/$AGENT_ID" \
   }' | jq
 ```
 
-A request without `If-Match` returns `428`; a stale tag returns `412`
+A request without `If-Match` skips the concurrency check. A malformed tag returns `400`; a stale tag returns `412`
 (`precondition_failed`). Reload the configuration and reapply your change
 before retrying.
 
@@ -1021,7 +1021,7 @@ curl --fail-with-body -X DELETE "$SERVER_URL/v1/scheduled-tasks/$TASK_ID"
 </table>
 </div>
 
-The create request requires `name`, `prompt`, `rrule`, and `agent_id`. The
+The create request requires `name`, `rrule`, and `agent_id`, plus `prompt` unless `workflow_id` names a saved workflow. With `workflow_id`, leave `prompt` out. The
 schedule is an RFC 5545 recurrence rule, evaluated in `timezone`. If you omit
 `timezone`, it is `UTC`. Sending `"timezone": null` uses the owner's recorded
 browser timezone, and falls back to `UTC` if none is recorded. See
@@ -1044,15 +1044,15 @@ These optional fields control each run:
 
 <div style={{ overflowX: "auto" }}>
 
-| Field                                | Behavior                                                                                                                                                           |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `host_id`, `workspace`               | Run on a specific connected host and directory. A `workspace` requires a `host_id`. Omit both to use your most recently active online host and its home directory. |
-| `execution_target`                   | `connected_host` (default) or `managed_sandbox`, which starts each run in a fresh sandbox. Don't set `host_id` or `workspace` with `managed_sandbox`.              |
-| `session_mode`, `session_id`         | `new` (default) starts a new session for each run. `continue` sends every run's prompt into one session, so the agent keeps the context from earlier runs.         |
-| `model_override`, `reasoning_effort` | Override the agent's model or reasoning effort for each run.                                                                                                       |
-| `permission_mode`                    | The native harness's permission mode, such as Claude Code's `acceptEdits`. A mode that asks for approval can leave an unattended run waiting.                      |
-| `max_cost_usd`                       | A cost cap for each run. Once the run's recorded cost reaches the cap, its later requests and tool calls are blocked.                                              |
-| `project_id`                         | File each run's session into one of your [projects](/docs/interact/web-ui#projects).                                                                               |
+| Field                                | Behavior                                                                                                                                                                                                  |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `host_id`, `workspace`               | Run on a specific connected host and directory. A `workspace` requires a `host_id`. Omit both to use your most recently active online host and its home directory.                                        |
+| `execution_target`                   | `connected_host` (default) or `managed_sandbox`, which starts each run in a fresh sandbox. Don't set `host_id` with `managed_sandbox`. With `managed_sandbox`, `workspace` is an optional repository URL. |
+| `session_mode`, `session_id`         | `new` (default) starts a new session for each run. `continue` sends every run's prompt into one session, so the agent keeps the context from earlier runs.                                                |
+| `model_override`, `reasoning_effort` | Override the agent's model or reasoning effort for each run.                                                                                                                                              |
+| `permission_mode`                    | The native harness's permission mode, such as Claude Code's `acceptEdits`. A mode that asks for approval can leave an unattended run waiting.                                                             |
+| `max_cost_usd`                       | A cost cap for each run. Once the run's recorded cost reaches the cap, its later requests and tool calls are blocked.                                                                                     |
+| `project_id`                         | File each run's session into one of your [projects](/docs/interact/web-ui#projects).                                                                                                                      |
 
 </div>
 
@@ -1105,7 +1105,7 @@ client-credentials tokens do not grant access to that endpoint.
 
 ### Start a session for each new ticket, message, or issue
 
-Automations created from Jira, Slack, or GitHub
+Automations created from Jira, Slack, GitHub, Linear, PagerDuty, or Google Calendar
 [trigger templates](/docs/interact/web-ui#trigger-templates) in the Web UI are
 ordinary scheduled tasks with a generated prompt. You can list, run, pause, and
 delete them with the same endpoints and tools. The templates check for new
@@ -1189,7 +1189,7 @@ By default, `sys_session_list` leaves out archived sessions. With
 row carries an `archived` field.
 
 To reach a session that isn't a child, the agent uses `sys_session_message`
-with a message of 1–8000 characters. Admins can turn this off with
+with a message of 1–32,000 characters. Admins can turn this off with
 [**Message other sessions**](/docs/collaborate/auth#agent-messaging) under
 **Settings > Sharing**. Deployments can turn it off with the
 `peer_session_messaging` [release feature](/docs/deploy/overview#release-features).
@@ -1323,16 +1323,16 @@ with an agent ID from `GET /v1/agents`.
 
 <div style={{ overflowX: "auto" }}>
 
-| Method   | Path                     | What you can do                                                    |
-| -------- | ------------------------ | ------------------------------------------------------------------ |
-| `GET`    | `/v1/agents`             | List server agents, or your own agents with `scope=user`           |
-| `POST`   | `/v1/agents`             | Install or reinstall one of your agents from a bundle              |
-| `GET`    | `/v1/agents/{id}`        | Read one agent's summary                                           |
-| `DELETE` | `/v1/agents/{id}`        | Remove one of your agents                                          |
-| `GET`    | `/v1/agents/{id}/config` | Read an owned agent's editable configuration and its `ETag`        |
-| `PATCH`  | `/v1/agents/{id}`        | Update only the supplied configuration fields; requires `If-Match` |
-| `GET`    | `/v1/hosts`              | List your hosts and their IDs                                      |
-| `GET`    | `/v1/projects`           | List your projects and their IDs                                   |
+| Method   | Path                     | What you can do                                                       |
+| -------- | ------------------------ | --------------------------------------------------------------------- |
+| `GET`    | `/v1/agents`             | List server agents, or your own agents with `scope=user`              |
+| `POST`   | `/v1/agents`             | Install or reinstall one of your agents from a bundle                 |
+| `GET`    | `/v1/agents/{id}`        | Read one agent's summary                                              |
+| `DELETE` | `/v1/agents/{id}`        | Remove one of your agents                                             |
+| `GET`    | `/v1/agents/{id}/config` | Read an owned agent's editable configuration and its `ETag`           |
+| `PATCH`  | `/v1/agents/{id}`        | Update only the supplied configuration fields; `If-Match` is optional |
+| `GET`    | `/v1/hosts`              | List your hosts and their IDs                                         |
+| `GET`    | `/v1/projects`           | List your projects and their IDs                                      |
 
 </div>
 
