@@ -26,14 +26,14 @@ sandbox:
   server_url: https://your-server.example.com
 ```
 
-| Field                | Required | Description                                                                                                                             |
-| -------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `provider`           | Yes      | Provider id: `databricks`, `modal`, `daytona`, `islo`, `blaxel`, `gensee`, `openshell`, `boxlite`, `microsandbox`, or `lambda_microvm`. |
-| `server_url`         | Yes      | Omnigent server URL reachable from the sandbox.                                                                                         |
-| `host_config`        | No       | Omnigent configuration installed inside each sandbox. See [Host configuration](#host-configuration).                                    |
-| `git_clone`          | No       | Clone policy for fresh repository checkouts. See [Git clone options](#git-clone-options).                                               |
-| `default_profile_id` | No       | Profile used when a new session names none. See [Default sandbox profile](#default-sandbox-profile).                                    |
-| `token_ttl_s`        | No       | Host token validity window in seconds. See [Host token expiry](#host-token-expiry).                                                     |
+| Field                | Required | Description                                                                                                                                                                                |
+| -------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `provider`           | Yes      | Provider id: `databricks`, `modal`, `daytona`, `islo`, `blaxel`, `gensee`, `openshell`, `boxlite`, `microsandbox`, `lambda_microvm`, `cwsandbox`, `e2b`, `kubernetes`, or `agent_sandbox`. |
+| `server_url`         | Yes      | Omnigent server URL reachable from the sandbox.                                                                                                                                            |
+| `host_config`        | No       | Omnigent configuration installed inside each sandbox. See [Host configuration](#host-configuration).                                                                                       |
+| `git_clone`          | No       | Clone policy for fresh repository checkouts. See [Git clone options](#git-clone-options).                                                                                                  |
+| `default_profile_id` | No       | Profile used when a new session names none. See [Default sandbox profile](#default-sandbox-profile).                                                                                       |
+| `token_ttl_s`        | No       | Host token validity window in seconds. See [Host token expiry](#host-token-expiry).                                                                                                        |
 
 Provider-specific blocks are optional. Omit one to use that provider's defaults.
 
