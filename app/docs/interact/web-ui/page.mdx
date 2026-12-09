@@ -820,7 +820,7 @@ server and your OS — see
 [Voice dictation](/docs/interact/desktop#voice-dictation).
 
 Jump straight to a pinned session with the command modifier plus a digit
-(`1`–`9` for the first nine, `0` for the tenth). In a browser tab — where plain
+(`1`–`9` for the first nine). In a browser tab — where plain
 ⌘/Ctrl+digit is reserved for native tab-switching — the binding adds Alt
 (`⌘⌥1`…, `Ctrl+Alt+1`…); the installed desktop app uses the plain `⌘1`… chord.
 
@@ -921,6 +921,7 @@ sit side by side:
   - **GitHub**
   - **Catppuccin**
   - **Gruvbox**
+  - **Solarized**
   - **Nord** — arctic frost blues over polar-night neutrals.
 
 Your mode and palette choices are remembered in the browser and reapplied on
@@ -945,7 +946,7 @@ of the default.
 ### Pin Workspace tabs
 
 The right **Workspace** rail's built-in pages — **Files**, **Changes**,
-**Pull Requests** (the [GitHub](#github) tab), and **Agents** — are all pinned
+**Pull Requests** (the [GitHub](#github) tab), **Agents**, and **Tasks** are all pinned
 to the tab strip by default. To declutter the strip, open the **Workspace**
 group under **Settings → Appearance** and use **Sidebar tabs** to toggle each
 page between **Pinned** and **Pin**. A **Sidebar preview** shows which icons
@@ -970,8 +971,9 @@ pick one of your [pinned](#pin-workspace-tabs) pages:
 
 - **Files** — the default.
 - **Changes**
-- **GitHub**
+- **Pull Requests**
 - **Agents**
+- **Tasks**
 
 Only pinned pages are offered, and the control is hidden when no page is
 pinned. If your saved default is unpinned, the first pinned page is used
@@ -1421,7 +1423,7 @@ issue in words is slower than screenshotting it.
 
 Besides images, PDFs, and text/code files, the composer accepts ZIP archives
 (`.zip`), Office documents (`.docx`, `.xlsx`, `.pptx`), SQLite databases
-(`.db`, `.sqlite`, `.sqlite3`), and MP4 videos (`.mp4`). Drop them on the composer or pick them with the
+(`.db`, `.sqlite`, `.sqlite3`), and video files (`.mp4`, `.mov`, `.webm`). Drop them on the composer or pick them with the
 attach button — the file picker filter includes these extensions. They appear as
 ordinary file cards showing an icon, filename, type, and size; images keep their
 thumbnail and preview.
@@ -1429,9 +1431,9 @@ thumbnail and preview.
 These formats are classified by filename extension, not by the MIME type the
 browser reports, so a `.docx` that the browser labels as a ZIP still attaches
 correctly. Anything outside the supported set (audio, other video formats such
-as `.webm`, unrecognised binaries) is rejected with an inline error.
+as `.avi`, unrecognised binaries) is rejected with an inline error.
 
-MP4 videos are delivered as files, without decoding or frame extraction. The
+Video files are delivered as files, without decoding or frame extraction. The
 agent can inspect them with local tools such as `ffmpeg`; Claude Code's `Read`
 tool cannot read the video directly.
 
@@ -1439,7 +1441,7 @@ tool cannot read the video directly.
 Claude Code, Codex, Pi, Cursor, Kiro, Goose, Antigravity, Qwen Code, Kimi,
 Hermes, or Devin agent. OpenCode and API/SDK harnesses do not support them;
 use images, PDFs, or text/code instead. Forking sessions containing these
-files requires Claude Code or Codex. MP4 videos additionally need a host and runner new enough
+files requires Claude Code or Codex. Video files additionally need a host and runner new enough
 to deliver formats beyond the original archive, Office, and database
 extensions; older builds refuse them with an update message.
 
