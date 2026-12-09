@@ -848,9 +848,9 @@ with the workflow's steps as that session's plan. The **Workflows** page
 (`/workflows`, linked from the sidebar) lists your workflows, with a search and a
 **New workflow** button. Each one can be run, cloned, or deleted.
 
-Workflows are **off by default**. An operator enables them deployment-wide by
-including `workflows` in the server's release features
-(`OMNIGENT_FEATURES=workflows`; see
+Workflows are **on by default**. An operator can turn them off deployment-wide by
+including `-workflows` in the server's release features
+(`OMNIGENT_FEATURES=-workflows`; see
 [Release features](/docs/deploy/overview#release-features)).
 
 ### Share a workflow
@@ -2035,7 +2035,7 @@ Instead of a free-form prompt, the form builds a trigger sentence. It has an
 event, a scope, optional **Add condition** rows (all must match), and a _then_
 row. The _then_ row either posts the session link back to the service or only
 starts the session. You also write the instructions each new session receives,
-up to 2,000 characters. Each run starts at most 10 sessions; remaining matches
+up to 16,000 characters (2,000 on an older server or host, or for a New Sandbox target). Each run starts at most 10 sessions; remaining matches
 wait for the next run. Posts the sessions make include a `Sent with Omnigent`
 line.
 
