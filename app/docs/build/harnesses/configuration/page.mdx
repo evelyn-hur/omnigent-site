@@ -1025,7 +1025,7 @@ its streaming output, reasoning, and tool cards, routes its permission requests
 through your [contextual policies](/docs/policies/overview) as web elicitation
 cards, and honors interrupts. Omnigent also exposes its own builtin tools
 (session, sub-agent, skill, and policy tools) to the agent alongside the agent's
-native tools; set `OMNIGENT_ACP_MCP=0` to disable that bridge for a session.
+native tools; set `OMNIGENT_ACP_MCP=0` in the runner's environment to disable that bridge for every ACP session.
 
 To disable that MCP relay permanently for a specific agent, set
 `omnigent_mcp: false` on its `acp:` entry. The agent keeps its own native tools;
@@ -1211,7 +1211,7 @@ share one var).
 
 **Deprecated:** The older `HARNESS_<NAME>_PATH` env vars (for `codex`, `pi`,
 `kimi`, `goose`, `qwen`, and `hermes`) are still read as a fallback but log a
-warning and will be removed in **v0.8.0** — use `OMNIGENT_<NAME>_PATH` instead.
+warning and will be removed in a future release — use `OMNIGENT_<NAME>_PATH` instead.
 The `omni claude --command` flag is likewise deprecated (set
 `OMNIGENT_CLAUDE_PATH` or `harness.claude-native.command` instead) and will be
 removed in a future release. No other native command has a `--command` flag.
